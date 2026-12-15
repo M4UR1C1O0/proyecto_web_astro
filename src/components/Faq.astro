@@ -14,7 +14,12 @@ const preguntas: CollectionEntry<'faq'>[] = porOrden(await getCollection('faq'))
 <section id="faq" aria-labelledby="titulo-faq">
 	<div class="contenedor">
 		<EncabezadoSeccion seccion={seccion} idTitulo="titulo-faq" />
-		<div class="lista">
+		<div class="busqueda" hidden>
+			<label for="buscar-faq">Buscar en preguntas y respuestas</label>
+			<input id="buscar-faq" type="search" placeholder="Ej. becas" aria-controls="lista-faq" />
+			<p role="status"></p>
+		</div>
+		<div class="lista" id="lista-faq">
 			{
 				preguntas.map(({ data }) => (
 					<details>
@@ -31,7 +36,56 @@ const preguntas: CollectionEntry<'faq'>[] = porOrden(await getCollection('faq'))
 	</div>
 </section>
 
+<script>
+	const filtro = document.querySelector('#faq .busqueda');
+	const campo = document.querySelector<HTMLInputElement>('#buscar-faq');
+	const estado = filtro?.querySelector('[role="status"]');
+
+	if (filtro instanceof HTMLElement && campo && estado) {
+		const normalizar = (texto: string) => texto.toLowerCase().normalize('NFD').replace(/[\u0300-\u0301\u0308]/g, '');
+		const indice = Array.from(document.querySelectorAll<HTMLDetailsElement>('#lista-faq details'), elemento => ({
+			elemento,
+			texto: normalizar(Array.from(elemento.querySelectorAll('summary, .respuesta > p:first-child'), nodo => nodo.textContent).join(' ')),
+		}));
+
+		const filtrar = () => {
+			const consulta = normalizar(campo.value.trim());
+			let total = 0;
+			for (const { elemento, texto } of indice) {
+				elemento.hidden = !texto.includes(consulta);
+				if (!elemento.hidden) total++;
+			}
+			estado.textContent = total ? `Preguntas visibles: ${total} de ${indice.length}` : 'Sin resultados. Prueba otra palabra o borra la búsqueda.';
+		};
+
+		campo.addEventListener('input', filtrar);
+		filtrar();
+		filtro.hidden = false;
+	}
+</script>
+
 <style>
+	.busqueda {
+		margin-top: 1.5rem;
+		max-width: 32rem;
+	}
+
+	label {
+		font-weight: 700;
+	}
+
+	input {
+		display: block;
+		box-sizing: border-box;
+		width: 100%;
+		margin-top: 0.5rem;
+		padding: 0.75rem;
+		font: inherit;
+		color: var(--marino);
+		background: var(--fondo);
+		border: 1px solid currentColor;
+		border-radius: var(--radio);
+	}
 	.lista {
 		margin-top: 1.5rem;
 		max-width: 50rem;
