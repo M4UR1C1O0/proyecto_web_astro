@@ -617,6 +617,9 @@ Capturas: [`responsivo-360.png`](docs/evidencias/responsivo-360.png), [`responsi
 
 ### Anexo G — Declaración de uso de IA
 
+**Buscador de preguntas frecuentes (15 de diciembre de 2026).** ChatGPT (Codex) generó el código del filtro, simuló la interacción en Node.js con los siete registros del proyecto y preparó esta documentación. Queda pendiente la comprobación en el sitio compilado.
+
+
 | Campo | Detalle |
 |---|---|
 | Herramienta 1 | Claude (Anthropic), modelo Claude Opus 5.5, en claude.ai |
@@ -654,5 +657,20 @@ Archivos usados: `public/logos/logo-utem.svg` (archivo oficial publicado en utem
 | Integrante | Fases y tareas | Commits |
 |---|---|---|
 | Mauricio Herraz C. | [completar] | [completar] |
-| [Integrante 2] | [completar] | [completar] |
+| Benjamín Lara (@Benjamin43234) | Implementación asistida por IA y pruebas simuladas del buscador de preguntas frecuentes | [Historial de la rama](https://github.com/M4UR1C1O0/proyecto_web_astro/commits/feat/buscador-faq-benjamin) |
 | [Integrante 3] | [completar] | [completar] |
+
+
+#### Cómo evaluar el buscador
+
+En la rama `feat/buscador-faq-benjamin`, ejecutar `npm run check` y `npm run build` con las dependencias instaladas y Node.js 24. Abrir el sitio con `npm run preview` e ir a Preguntas frecuentes.
+
+| Prueba | Resultado esperado con los siete registros actuales |
+|---|---|
+| Escribir MATEMATICA | Dos coincidencias, incluso con tilde en el contenido |
+| Buscar 87,1 | Una coincidencia por el texto de la respuesta |
+| Escribir zzzzz | Aviso sin resultados |
+| Borrar la consulta | Vuelven las siete preguntas |
+| Recargar sin JavaScript | El buscador queda oculto y se pueden abrir las preguntas con Enter |
+
+El filtro prepara una copia en minúsculas y sin acentos para comparar el texto. Conserva la ñ y muestra el contenido original. El contador usa `role="status"` para anunciar cambios sin mover el foco. Las primeras cuatro pruebas se simularon en Node.js. La última requiere navegador.
